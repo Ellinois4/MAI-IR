@@ -29,7 +29,7 @@ docker compose up -d
 ```
 ### CLI
 ```bash
-echo "mongodb AND (c++ OR rust) NOT windows" | docker compose run --rm -T search /app/search_cli --index /data/index.bin
+echo "mongodb AND (комедия OR триллер) NOT драма" | docker compose run --rm -T search /app/search_cli --index /data/index.bin
 ```
 
 ### Web
