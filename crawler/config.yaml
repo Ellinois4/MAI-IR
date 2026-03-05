@@ -1,0 +1,49 @@
+db:
+  connection_string: "mongodb://localhost:27017/"
+  database_name: "mai_ir_crawler"
+  doc_collection: "documents"
+  frontier_collection: "url_frontier"
+
+logic:
+  user_agent: "MAI-IR-Bot/1.0 (IR Lab; contact: you@example.com)"
+  base_delay_sec: 0.5
+  re_crawl_interval_sec: 86400
+  max_retries: 3
+  retry_backoff_sec: 300
+  sleep_on_empty_frontier_sec: 10
+  max_pages_total: 0
+  send_conditional_headers: true
+
+  store_all_pages: false
+  store_allow_regex:
+    - "^https://ru\\.wikipedia\\.org/wiki/(?![^/?#]*:)[^?#]+$"
+
+  allow_domains:
+    - "ru.wikipedia.org"
+
+  seed_urls:
+    - "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%82%D0%B5%D0%B3%D0%BE%D1%80%D0%B8%D1%8F:%D0%A4%D0%B8%D0%BB%D1%8C%D0%BC%D1%8B_%D0%BF%D0%BE_%D0%B0%D0%BB%D1%84%D0%B0%D0%B2%D0%B8%D1%82%D1%83"
+    - "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%82%D0%B5%D0%B3%D0%BE%D1%80%D0%B8%D1%8F:%D0%A2%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B_%D0%BF%D0%BE_%D0%B0%D0%BB%D1%84%D0%B0%D0%B2%D0%B8%D1%82%D1%83"
+
+  rules:
+    ru.wikipedia.org:
+      allow_regex:
+        # 1) Статьи: /wiki/<Title> без двоеточия
+        - "^https://ru\\.wikipedia\\.org/wiki/(?![^/?#]*:)[^?#]+$"
+
+        # 2) Две категории в /wiki/ 
+        - "^https://ru\\.wikipedia\\.org/wiki/(%D0%9A%D0%B0%D1%82%D0%B5%D0%B3%D0%BE%D1%80%D0%B8%D1%8F:|Категория:)(Фильмы_по_алфавиту|Телесериалы_по_алфавиту)(\\?.*)?$"
+        - "^https://ru\\.wikipedia\\.org/wiki/%D0%9A%D0%B0%D1%82%D0%B5%D0%B3%D0%BE%D1%80%D0%B8%D1%8F:(%D0%A4%D0%B8%D0%BB%D1%8C%D0%BC%D1%8B_%D0%BF%D0%BE_%D0%B0%D0%BB%D1%84%D0%B0%D0%B2%D0%B8%D1%82%D1%83|%D0%A2%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B_%D0%BF%D0%BE_%D0%B0%D0%BB%D1%84%D0%B0%D0%B2%D0%B8%D1%82%D1%83)(\\?.*)?$"
+
+        # 3)переходы внутри категории через /w/index.php?...title=Категория%3A...
+        - "^https://ru\\.wikipedia\\.org/w/index\\.php\\?.*title=(%D0%9A%D0%B0%D1%82%D0%B5%D0%B3%D0%BE%D1%80%D0%B8%D1%8F%3A|Категория%3A)(%D0%A4%D0%B8%D0%BB%D1%8C%D0%BC%D1%8B_%D0%BF%D0%BE_%D0%B0%D0%BB%D1%84%D0%B0%D0%B2%D0%B8%D1%82%D1%83|%D0%A2%D0%B5%D0%BB%D0%B5%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D1%8B_%D0%BF%D0%BE_%D0%B0%D0%BB%D1%84%D0%B0%D0%B2%D0%B8%D1%82%D1%83|Фильмы_по_алфавиту|Телесериалы_по_алфавиту).*$"
+
+      disallow_regex:
+        # Служебные пространства 
+        - "^https://ru\\.wikipedia\\.org/wiki/(Special|File|Help|Wikipedia|Portal|Template|Talk|User|Draft|TimedText|MediaWiki):"
+
+        # Шумные режимы/версии страниц
+        - ".*[?&]action=(edit|history|raw|render).*"
+        - ".*[?&](oldid|diff|curid)=.*"
+        - ".*[?&]printable=yes.*"
+        - ".*#.*$"

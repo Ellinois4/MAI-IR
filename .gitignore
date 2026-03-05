@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Outputs / corpora
+crawler/corpus_files/
+*.bin
+zipf.csv
+*.csv
+
+# OS
+.DS_Store
+
+# Build
+build/
+cmake-build-*/
